@@ -137,6 +137,19 @@
   var scrollTop;
 
   /**
+   * Logs a warning message
+   * @private
+   * @param {String} message
+   */
+  function warn(message) {
+    var console = global.console;
+
+    if (console && console.warn) {
+      console.warn(PLUGIN_NAME + ': ' + message);
+    }
+  }
+
+  /**
    * Returns an animation duration
    * @private
    * @param {jQuery} $elem
@@ -322,6 +335,17 @@
   }
 
   /**
+   * Removes the animation event listeners of an instance
+   * @private
+   * @param {Remodal} instance
+   */
+  function removeAnimationListeners(instance) {
+    $.each(['$bg', '$overlay', '$wrapper', '$modal'], function(index, elemName) {
+      instance[elemName].off(ANIMATIONSTART_EVENTS + ' ' + ANIMATIONEND_EVENTS);
+    });
+  }
+
+  /**
    * Synchronizes with the animation
    * @param {Function} doBeforeAnimation
    * @param {Function} doAfterAnimation
@@ -344,12 +368,7 @@
       }
 
       if (--runningAnimationsCount === 0) {
-
-        // Remove event listeners
-        $.each(['$bg', '$overlay', '$wrapper', '$modal'], function(index, elemName) {
-          instance[elemName].off(ANIMATIONSTART_EVENTS + ' ' + ANIMATIONEND_EVENTS);
-        });
-
+        removeAnimationListeners(instance);
         doAfterAnimation();
       }
     };
@@ -360,7 +379,14 @@
         .on(ANIMATIONEND_EVENTS, handleAnimationEnd);
     });
 
-    doBeforeAnimation();
+    // Do not leave the listeners attached if the callback fails
+    try {
+      doBeforeAnimation();
+    } catch (err) {
+      removeAnimationListeners(instance);
+
+      throw err;
+    }
 
     // If the animation is not supported by a browser or its duration is 0
     if (
@@ -369,12 +395,7 @@
       getAnimationDuration(instance.$wrapper) === 0 &&
       getAnimationDuration(instance.$modal) === 0
     ) {
-
-      // Remove event listeners
-      $.each(['$bg', '$overlay', '$wrapper', '$modal'], function(index, elemName) {
-        instance[elemName].off(ANIMATIONSTART_EVENTS + ' ' + ANIMATIONEND_EVENTS);
-      });
-
+      removeAnimationListeners(instance);
       doAfterAnimation();
     }
   }
@@ -389,9 +410,7 @@
       return;
     }
 
-    $.each(['$bg', '$overlay', '$wrapper', '$modal'], function(index, elemName) {
-      instance[elemName].off(ANIMATIONSTART_EVENTS + ' ' + ANIMATIONEND_EVENTS);
-    });
+    removeAnimationListeners(instance);
 
     instance.$bg.removeClass(instance.settings.modifier);
     instance.$overlay.removeClass(instance.settings.modifier).hide();
@@ -421,6 +440,13 @@
     for (i = 0, len = arr.length; i < len; i++) {
       arr[i] = arr[i].split(':');
       val = arr[i][1];
+
+      if (!arr[i][0] || val === undefined) {
+        warn('cannot parse the "' + arr[i].join(':') + '" option, it is ignored. ' +
+          'Options should be declared as a comma separated list of "key: value" pairs.');
+
+        continue;
+      }
 
       // Convert a string value if it is like a boolean
       if (typeof val === 'string' || val instanceof String) {
@@ -477,7 +503,11 @@
         $elem = $(
           '[data-' + PLUGIN_NAME + '-id="' + id + '"]'
         );
-      } catch (err) {}
+      } catch (err) {
+        warn('the "' + id + '" hash cannot be used as a modal id: ' + (err.message || err));
+
+        return;
+      }
 
       if ($elem && $elem.length) {
         instance = $[PLUGIN_NAME].lookup[$elem.data(PLUGIN_NAME)];
@@ -507,8 +537,14 @@
 
     remodal.$overlay = $('.' + namespacify('overlay'));
 
-    if (remodal.settings.appendTo !== null && remodal.settings.appendTo.length) {
+    if (remodal.settings.appendTo != null && remodal.settings.appendTo.length) {
       $appendTo = $(remodal.settings.appendTo);
+
+      if (!$appendTo.length) {
+        warn('the "appendTo" option does not match any element, the document body is used instead.');
+
+        $appendTo = $body;
+      }
     }
 
     if (!remodal.$overlay.length) {
@@ -713,6 +749,10 @@
     var instance;
     var $elem;
 
+    if (!this.length) {
+      warn('the plugin is called on an empty set of elements, there is nothing to initialize.');
+    }
+
     this.each(function(index, elem) {
       $elem = $(elem);
 
@@ -728,6 +768,10 @@
         }
       } else {
         instance = $[PLUGIN_NAME].lookup[$elem.data(PLUGIN_NAME)];
+
+        if (!instance) {
+          warn('the instance of an element is not found, it is probably destroyed.');
+        }
       }
     });
 
@@ -743,8 +787,16 @@
       var elem = e.currentTarget;
       var id = elem.getAttribute('data-' + PLUGIN_NAME + '-target');
       var $target = $('[data-' + PLUGIN_NAME + '-id="' + id + '"]');
+      var instance = $[PLUGIN_NAME].lookup[$target.data(PLUGIN_NAME)];
 
-      $[PLUGIN_NAME].lookup[$target.data(PLUGIN_NAME)].open();
+      if (!instance) {
+        warn('there is no initialized modal with the "' + id + '" id, ' +
+          'the "data-' + PLUGIN_NAME + '-target" directive is ignored.');
+
+        return;
+      }
+
+      instance.open();
     });
 
     // Auto initialization of modal windows

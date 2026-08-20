@@ -39,7 +39,9 @@
     assert.ok($elem.remodal(), 'instance exists');
   });
 
-  QUnit.asyncTest('Hash tracking', function(assert) {
+  QUnit.test('Hash tracking', function(assert) {
+    var done = assert.async();
+
     $document.one('opened', '[data-remodal-id=modal]', function() {
       assert.ok(true, 'the modal is opened');
       location.hash = '#';
@@ -47,26 +49,61 @@
 
     $document.one('closed', '[data-remodal-id=modal]', function() {
       assert.ok(true, 'the modal is closed');
-      QUnit.start();
+      done();
     });
 
     location.hash = '#modal';
   });
 
-  QUnit.asyncTest('Support of special symbols in the id attribute', function(assert) {
+  QUnit.test('Support of special symbols in the id attribute', function(assert) {
+    var done = assert.async();
+
     $document.one('opened', '[data-remodal-id="!modal4/test"]', function() {
       assert.ok(true, 'the modal is opened');
       location.hash = '#';
     });
 
     $document.one('closed', '[data-remodal-id="!modal4/test"]', function() {
-      QUnit.start();
+      done();
     });
 
     location.hash = '#!modal4/test';
   });
 
-  QUnit.asyncTest('`data-remodal-target` directive', function(assert) {
+  QUnit.test('A `data-remodal-target` with selector metacharacters opens nothing', function(assert) {
+    var done = assert.async();
+    var $link = $('<a></a>')
+      .attr('data-remodal-target', 'nothing"], [data-remodal-id="modal')
+      .appendTo(document.body);
+    var opened = false;
+
+    $document.one('opened', '.remodal', function() {
+      opened = true;
+    });
+
+    $link.click();
+
+    setTimeout(function() {
+      assert.notOk(opened, 'the injected selector does not open another modal');
+
+      $document.off('opened', '.remodal');
+      $link.remove();
+      done();
+    }, 100);
+  });
+
+  QUnit.test('An unknown `data-remodal-target` does not throw', function(assert) {
+    var $link = $('<a data-remodal-target="does-not-exist"></a>').appendTo(document.body);
+
+    $link.click();
+    assert.ok(true, 'no exception is thrown');
+
+    $link.remove();
+  });
+
+  QUnit.test('`data-remodal-target` directive', function(assert) {
+    var done = assert.async();
+
     $document.one('opened', '[data-remodal-id=modal]', function() {
       assert.ok(true, 'the modal is opened');
       location.hash = '#';
@@ -74,13 +111,15 @@
 
     $document.one('closed', '[data-remodal-id=modal]', function() {
       assert.ok(true, 'the modal is closed');
-      QUnit.start();
+      done();
     });
 
     $('[data-remodal-target=modal]').click();
   });
 
-  QUnit.asyncTest('Events', function(assert) {
+  QUnit.test('Events', function(assert) {
+    var done = assert.async();
+
     var remodal = $('[data-remodal-id=modal]').remodal();
     var $confirmButton = $('[data-remodal-id=modal] [data-remodal-action=confirm]');
     var $cancelButton = $('[data-remodal-id=modal] [data-remodal-action=cancel]');
@@ -115,14 +154,16 @@
       assert.ok(true, 'canceled');
 
       $document.one('closed', '[data-remodal-id=modal]', function() {
-        QUnit.start();
+        done();
       });
     });
 
     location.hash = '#modal';
   });
 
-  QUnit.asyncTest('Click on the confirmation button', function(assert) {
+  QUnit.test('Click on the confirmation button', function(assert) {
+    var done = assert.async();
+
     var $confirmButton = $('[data-remodal-id=modal] [data-remodal-action=confirm]');
 
     $document.one('opened', '[data-remodal-id=modal]', function() {
@@ -139,13 +180,15 @@
 
     $document.one('closed', '[data-remodal-id=modal]', function(e) {
       assert.equal(e.reason, 'confirmation', 'reason is right');
-      QUnit.start();
+      done();
     });
 
     location.hash = '#modal';
   });
 
-  QUnit.asyncTest('Click on the cancel button', function(assert) {
+  QUnit.test('Click on the cancel button', function(assert) {
+    var done = assert.async();
+
     var $cancelButton = $('[data-remodal-id=modal] [data-remodal-action=cancel]');
 
     $document.one('opened', '[data-remodal-id=modal]', function() {
@@ -162,13 +205,15 @@
 
     $document.one('closed', '[data-remodal-id=modal]', function(e) {
       assert.equal(e.reason, 'cancellation', 'reason is right');
-      QUnit.start();
+      done();
     });
 
     location.hash = '#modal';
   });
 
-  QUnit.asyncTest('Click on the close button', function(assert) {
+  QUnit.test('Click on the close button', function(assert) {
+    var done = assert.async();
+
     var $closeButton = $('[data-remodal-id=modal] [data-remodal-action=close]');
 
     $document.one('opened', '[data-remodal-id=modal]', function() {
@@ -177,13 +222,15 @@
 
     $document.one('closed', '[data-remodal-id=modal]', function() {
       assert.ok(true, 'close button works');
-      QUnit.start();
+      done();
     });
 
     location.hash = '#modal';
   });
 
-  QUnit.asyncTest('Click on the wrapper', function(assert) {
+  QUnit.test('Click on the wrapper', function(assert) {
+    var done = assert.async();
+
     var $wrapper = $('[data-remodal-id=modal]').parent();
 
     $document.one('opened', '[data-remodal-id=modal]', function() {
@@ -192,26 +239,30 @@
 
     $document.one('closed', '[data-remodal-id=modal]', function() {
       assert.ok(true, 'wrapper click works');
-      QUnit.start();
+      done();
     });
 
     location.hash = '#modal';
   });
 
-  QUnit.asyncTest('Esc key up', function(assert) {
+  QUnit.test('Esc key up', function(assert) {
+    var done = assert.async();
+
     $document.one('opened', '[data-remodal-id=modal]', function() {
       $document.trigger($.Event('keydown', { keyCode: 27 }));
     });
 
     $document.one('closed', '[data-remodal-id=modal]', function() {
       assert.ok(true, 'Esc key works');
-      QUnit.start();
+      done();
     });
 
     location.hash = '#modal';
   });
 
-  QUnit.asyncTest('#open, #close, #getState', function(assert) {
+  QUnit.test('#open, #close, #getState', function(assert) {
+    var done = assert.async();
+
     var remodal = $('[data-remodal-id=modal]').remodal();
 
     $document.one('opening', '[data-remodal-id=modal]', function() {
@@ -229,7 +280,7 @@
 
     $document.one('closed', '[data-remodal-id=modal]', function() {
       assert.equal(remodal.getState(), 'closed', 'state is "closed"');
-      QUnit.start();
+      done();
     });
 
     remodal.open();
@@ -257,7 +308,9 @@
     assert.equal(instanceCount, 4, 'count of instances is right');
   });
 
-  QUnit.asyncTest('Lock/unlock the scroll bar', function(assert) {
+  QUnit.test('Lock/unlock the scroll bar', function(assert) {
+    var done = assert.async();
+
     var $html = $('html');
     var $body = $(document.body);
     var remodal = $('[data-remodal-id=modal]').remodal();
@@ -273,13 +326,15 @@
     $document.one('closed', '[data-remodal-id=modal]', function() {
       assert.notOk($html.hasClass('remodal-is-locked'), 'page isn\'t locked');
       assert.equal(parseInt($body.css('padding-right')), 0, 'padding-right equals 0');
-      QUnit.start();
+      done();
     });
 
     location.hash = '#modal';
   });
 
-  QUnit.asyncTest('Do not lock/unlock the scroll bar twice', function(assert) {
+  QUnit.test('Do not lock/unlock the scroll bar twice', function(assert) {
+    var done = assert.async();
+
     var $html = $('html');
     var $body = $(document.body);
     var remodal = $('[data-remodal-id=modal]').remodal();
@@ -296,16 +351,16 @@
     $document.one('closed', '[data-remodal-id=modal]', function() {
       assert.notOk($html.hasClass('remodal-is-locked'), 'page isn\'t locked');
       assert.ok(parseInt($body.css('padding-right')) <= 20, 'padding-right is correct');
-      QUnit.start();
+      done();
     });
 
     location.hash = '#modal';
   });
 
-  QUnit.test('Options parsing', function() {
+  QUnit.test('Options parsing', function(assert) {
     var remodal = $('[data-remodal-id=modal2]').remodal();
 
-    propEqual(remodal.settings, {
+    assert.propEqual(remodal.settings, {
       hashTracking: false,
       closeOnConfirm: false,
       closeOnCancel: false,
@@ -325,7 +380,9 @@
     remodal.close();
   });
 
-  QUnit.asyncTest('"closeOnConfirm" option', function(assert) {
+  QUnit.test('"closeOnConfirm" option', function(assert) {
+    var done = assert.async();
+
     var $wrapper = $('[data-remodal-id=modal2]').parent();
     var remodal = $wrapper.children().remodal();
 
@@ -339,13 +396,15 @@
     });
 
     $document.one('closed', '[data-remodal-id=modal2]', function() {
-      QUnit.start();
+      done();
     });
 
     remodal.open();
   });
 
-  QUnit.asyncTest('"closeOnCancel" option', function(assert) {
+  QUnit.test('"closeOnCancel" option', function(assert) {
+    var done = assert.async();
+
     var $wrapper = $('[data-remodal-id=modal2]').parent();
     var remodal = $wrapper.children().remodal();
 
@@ -359,13 +418,15 @@
     });
 
     $document.one('closed', '[data-remodal-id=modal2]', function() {
-      QUnit.start();
+      done();
     });
 
     remodal.open();
   });
 
-  QUnit.asyncTest('"closeOnEscape" option', function(assert) {
+  QUnit.test('"closeOnEscape" option', function(assert) {
+    var done = assert.async();
+
     var remodal = $('[data-remodal-id=modal2]').remodal();
 
     $document.one('opened', '[data-remodal-id=modal2]', function() {
@@ -378,13 +439,15 @@
     });
 
     $document.one('closed', '[data-remodal-id=modal2]', function() {
-      QUnit.start();
+      done();
     });
 
     remodal.open();
   });
 
-  QUnit.asyncTest('"closeOnOutsideClick" option', function(assert) {
+  QUnit.test('"closeOnOutsideClick" option', function(assert) {
+    var done = assert.async();
+
     var $wrapper = $('[data-remodal-id=modal2]').parent();
     var remodal = $wrapper.children().remodal();
 
@@ -398,13 +461,15 @@
     });
 
     $document.one('closed', '[data-remodal-id=modal2]', function() {
-      QUnit.start();
+      done();
     });
 
     remodal.open();
   });
 
-  QUnit.asyncTest('"modifier" option', function(assert) {
+  QUnit.test('"modifier" option', function(assert) {
+    var done = assert.async();
+
     var $modal = $('[data-remodal-id=modal2]');
     var $overlay = $('.remodal-overlay');
     var $wrapper = $modal.parent();
@@ -426,13 +491,15 @@
       assert.ok($wrapper.hasClass('without-animation with-test-class'), 'wrapper still has the modifier');
       assert.ok($modal.hasClass('without-animation with-test-class'), 'modal still has the modifier');
 
-      QUnit.start();
+      done();
     });
 
     remodal.open();
   });
 
-  QUnit.asyncTest('"appendTo" option', function(assert) {
+  QUnit.test('"appendTo" option', function(assert) {
+    var done = assert.async();
+
     var $elem = $('[data-remodal-id=modal5]');
     var $target = $('#target');
     var remodal = $elem.remodal({
@@ -447,7 +514,7 @@
 
       remodal.close();
 
-      QUnit.start();
+      done();
     });
 
     remodal.open();

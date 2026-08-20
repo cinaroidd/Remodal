@@ -17,13 +17,14 @@ module.exports = function(grunt) {
         ' */\n\n'
     },
 
-    autoprefixer: {
+    postcss: {
       dist: {
         src: 'dist/**/*.css'
       },
       options: {
-        browsers: ['> 0.1%'],
-        cascade: false
+        processors: [
+          require('autoprefixer')({ overrideBrowserslist: ['> 0.1%'], cascade: false })
+        ]
       }
     },
 
@@ -55,6 +56,7 @@ module.exports = function(grunt) {
     connect: {
       server: {
         options: {
+          hostname: 'localhost',
           port: 7770
         }
       }
@@ -130,7 +132,10 @@ module.exports = function(grunt) {
         }
       },
       options: {
-        banner: '<%= meta.banner %>'
+        banner: '<%= meta.banner %>',
+
+        // Keep the ES5 output of the bundled file
+        compress: { arrows: false }
       }
     },
 
@@ -151,7 +156,7 @@ module.exports = function(grunt) {
   grunt.loadNpmTasks('grunt-contrib-qunit');
   grunt.loadNpmTasks('grunt-contrib-uglify');
   grunt.loadNpmTasks('grunt-contrib-watch');
-  grunt.loadNpmTasks('grunt-autoprefixer');
+  grunt.loadNpmTasks('@lodder/grunt-postcss');
   grunt.loadNpmTasks('grunt-browser-sync');
   grunt.loadNpmTasks('grunt-csscomb');
   grunt.loadNpmTasks('grunt-githooks');
@@ -160,7 +165,7 @@ module.exports = function(grunt) {
   // Tasks
   grunt.registerTask('lint', ['jshint', 'jscs']);
   grunt.registerTask('test', ['connect', 'lint', 'qunit']);
-  grunt.registerTask('build', ['concat', 'autoprefixer', 'csscomb', 'uglify', 'githooks']);
+  grunt.registerTask('build', ['concat', 'postcss', 'csscomb', 'uglify', 'githooks']);
   grunt.registerTask('bsync', ['browserSync', 'watch']);
   grunt.registerTask('default', ['test', 'build']);
 };

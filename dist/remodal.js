@@ -200,14 +200,14 @@
   }
 
   /**
-   * Returns a prefixed CSS property
+   * Returns a prefixed CSS value
    * @private
    * @param {jQuery} $elem
    * @param {String} property
    * @param {*} defaultValue
    * @returns {*}
    */
-  function getPrefixedCssProperty($elem, property, defaultValue) {
+  function getPrefixedCssValue($elem, property, defaultValue) {
     return $elem.css(property) ||
       $elem.css('-webkit-' + property) ||
       $elem.css('-moz-' + property) ||
@@ -217,14 +217,14 @@
   }
 
   /**
-   * Checks a prefixed CSS property
+   * Checks a prefixed CSS property value
    * @private
    * @param {jQuery} $elem
    * @param {String} property
    * @param {*} value
    * @returns {Boolean}
    */
-  function isPrefixedCssProperty($elem, property, value) {
+  function isPrefixedCssPropertyValue($elem, property, value) {
     return $elem.css(property) === value &&
       $elem.css('-webkit-' + property) === value &&
       $elem.css('-moz-' + property) === value &&
@@ -241,14 +241,14 @@
   function getAnimationDuration($elem) {
     if (
       IS_ANIMATION &&
-      isPrefixedCssProperty($elem, 'animation-name', 'none')
+      isPrefixedCssPropertyValue($elem, 'animation-name', 'none')
     ) {
       return 0;
     }
 
-    var duration = getPrefixedCssProperty($elem, 'animation-duration', '0s');
-    var delay = getPrefixedCssProperty($elem, 'animation-delay', '0s');
-    var iterationCount = getPrefixedCssProperty($elem, 'animation-iteration-count', '1');
+    var duration = getPrefixedCssValue($elem, 'animation-duration', '0s');
+    var delay = getPrefixedCssValue($elem, 'animation-delay', '0s');
+    var iterationCount = getPrefixedCssValue($elem, 'animation-iteration-count', '1');
 
     var max;
     var len;
@@ -308,8 +308,9 @@
   }
 
   /**
-   * Locks the screen
+   * Sets the screen lock state
    * @private
+   * @param {Boolean} isLocked
    */
   function setScreenLock(isLocked) {
     if (IS_IOS) {
@@ -320,16 +321,18 @@
     var lockedClass = namespacify('is-locked');
     var paddingRight;
     var $body;
+    var scrollbarWidth;
 
-    if (
-      (isLocked && !$html.hasClass(lockedClass)) ||
-      (!isLocked && $html.hasClass(lockedClass))
-    ) {
+    if ($html.hasClass(lockedClass) !== isLocked) {
       $body = $(document.body);
 
       // Zepto does not support '-=', '+=' in the `css` method
-      paddingRight = parseInt($body.css('padding-right'), 10) +
-        (isLocked ? getScrollbarWidth() : -getScrollbarWidth());
+      scrollbarWidth = getScrollbarWidth();
+      if (!isLocked) {
+        scrollbarWidth = -scrollbarWidth;
+      }
+
+      paddingRight = parseInt($body.css('padding-right'), 10) + scrollbarWidth;
 
       $body.css('padding-right', paddingRight + 'px');
       if (isLocked) {
@@ -384,31 +387,31 @@
   }
 
   /**
-   * Binds a cancel or confirm button
+   * Binds an action button
    * @private
    * @param {Remodal} instance
    * @param {String} action
    * @param {String} reason
-   * @param {String} setting
+   * @param {String} closeSettingName
    */
-  function bindCancelConfirm(instance, action, reason, setting) {
+  function bindActionButton(instance, action, reason, closeSettingName) {
     instance.$wrapper.on('click.' + NAMESPACE, getAttributeSelector('action', action), function(e) {
       e.preventDefault();
 
       instance.$modal.trigger(reason);
 
-      if (instance.settings[setting]) {
+      if (instance.settings[closeSettingName]) {
         instance.close(reason);
       }
     });
   }
 
   /**
-   * Tears down an instance
+   * Hides an instance's elements
    * @private
    * @param {Remodal} instance
    */
-  function teardown(instance) {
+  function hideInstanceElements(instance) {
     instance.$bg.removeClass(instance.settings.modifier);
     instance.$overlay.removeClass(instance.settings.modifier).hide();
     instance.$wrapper.hide();
@@ -447,6 +450,8 @@
    */
   function syncWithAnimation(doBeforeAnimation, doAfterAnimation, instance) {
     var runningAnimationsCount = 0;
+    var isAnimationDurationZero;
+    var i;
 
     var handleAnimationStart = function(e) {
       if (e.target !== this) {
@@ -479,12 +484,15 @@
     doBeforeAnimation();
 
     // If the animation is not supported by a browser or its duration is 0
-    var isAnimationDurationZero = true;
+    isAnimationDurationZero = true;
+    for (i = 0; i < INSTANCE_ELEMENTS.length; i++) {
+      isAnimationDurationZero = isAnimationDurationZero &&
+        getAnimationDuration(instance[INSTANCE_ELEMENTS[i]]) === 0;
 
-    eachInstanceElement(instance, function($elem) {
-      isAnimationDurationZero = getAnimationDuration($elem) === 0;
-      return isAnimationDurationZero;
-    });
+      if (!isAnimationDurationZero) {
+        break;
+      }
+    }
 
     if (isAnimationDurationZero) {
 
@@ -507,7 +515,7 @@
 
     removeAnimationListeners(instance);
 
-    teardown(instance);
+    hideInstanceElements(instance);
     setState(instance, STATES.CLOSED, true);
   }
 
@@ -652,7 +660,7 @@
     });
 
     // Add the event listener for the cancel button
-    bindCancelConfirm(
+    bindActionButton(
       remodal,
       'cancel',
       STATE_CHANGE_REASONS.CANCELLATION,
@@ -660,7 +668,7 @@
     );
 
     // Add the event listener for the confirm button
-    bindCancelConfirm(
+    bindActionButton(
       remodal,
       'confirm',
       STATE_CHANGE_REASONS.CONFIRMATION,
@@ -751,7 +759,7 @@
       },
 
       function() {
-        teardown(remodal);
+        hideInstanceElements(remodal);
 
         setState(remodal, STATES.CLOSED, false, reason);
       },

@@ -1,0 +1,6 @@
+/* Werkbank – phpBB 3.3.x style based on prosilver.
+   prosilver wird komplett importiert und bleibt unverändert;
+   alle Anpassungen liegen in werkbank.css. */
+
+@import url("../../prosilver/theme/stylesheet.css");
+@import url("werkbank.css");

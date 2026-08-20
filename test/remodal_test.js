@@ -453,4 +453,25 @@
     remodal.open();
   });
 
+  QUnit.test('`data-remodal-target` directive with an unknown id', function(assert) {
+    var $link = $('<a data-remodal-target="unknown-modal">').appendTo($(document.body));
+
+    $link.click();
+    assert.ok(true, 'the click does not throw');
+
+    $link.remove();
+  });
+
+  QUnit.test('"appendTo" option with a selector that matches nothing', function(assert) {
+    var remodal = $('<div data-remodal-id="modal6">')
+      .appendTo($(document.body))
+      .remodal({ appendTo: '#nonexistent-target' });
+
+    var $wrapper = $('[data-remodal-id=modal6]').parent();
+
+    assert.equal($wrapper.parent()[0], document.body, 'the modal is appended to the body');
+
+    remodal.destroy();
+  });
+
 }(window.jQuery || window.Zepto, location, document));

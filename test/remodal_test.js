@@ -235,26 +235,26 @@
     remodal.open();
   });
 
+  function countInstances() {
+    return $.grep($.remodal.lookup, function(instance) {
+      return !!instance;
+    }).length;
+  }
+
   QUnit.test('#destroy', function(assert) {
+    var instanceCountBefore = countInstances();
+
     var remodal = $('<div data-remodal-id="modal4">')
       .appendTo($(document.body))
       .remodal();
 
-    var instanceCount = $.grep($.remodal.lookup, function(instance) {
-      return !!instance;
-    }).length;
-
     assert.equal($('[data-remodal-id=modal4]').length, 1, 'modal exists');
-    assert.equal(instanceCount, 5, 'count of instances is right');
+    assert.equal(countInstances(), instanceCountBefore + 1, 'count of instances is right');
 
     remodal.destroy();
 
-    instanceCount = $.grep($.remodal.lookup, function(instance) {
-      return !!instance;
-    }).length;
-
     assert.equal($('[data-remodal-id=modal4]').length, 0, 'modal does not exist');
-    assert.equal(instanceCount, 4, 'count of instances is right');
+    assert.equal(countInstances(), instanceCountBefore, 'count of instances is right');
   });
 
   QUnit.asyncTest('Lock/unlock the scroll bar', function(assert) {
@@ -451,6 +451,142 @@
     });
 
     remodal.open();
+  });
+
+  QUnit.asyncTest('Opening a modal halts the currently opened one', function(assert) {
+    var first = $('[data-remodal-id=modal]').remodal();
+    var second = $('[data-remodal-id=modal2]').remodal();
+
+    $document.one('closing', '[data-remodal-id=modal]', function() {
+      assert.ok(false, 'a halted modal does not trigger events');
+    });
+
+    $document.one('opened', '[data-remodal-id=modal]', function() {
+      second.open();
+
+      assert.equal(first.getState(), 'closed', 'the halted modal is closed');
+      assert.equal(second.getState(), 'opened', 'the new modal is opened');
+      assert.equal($('[data-remodal-id=modal]').parent().css('display'), 'none', 'its wrapper is hidden');
+
+      second.close();
+      location.hash = '#';
+
+      setTimeout(function() {
+        QUnit.start();
+      }, 50);
+    });
+
+    first.open();
+  });
+
+  QUnit.test('#close does nothing if a modal is not opened', function(assert) {
+    var remodal = $('[data-remodal-id=modal2]').remodal();
+
+    $document.one('closing', '[data-remodal-id=modal2]', function() {
+      assert.ok(false, 'the closing event is not triggered');
+    });
+
+    assert.equal(remodal.getState(), 'closed', 'the modal is closed');
+    remodal.close();
+    assert.equal(remodal.getState(), 'closed', 'the modal is still closed');
+
+    $document.off('closing', '[data-remodal-id=modal2]');
+  });
+
+  QUnit.test('Options parsing of numbers and valueless options', function(assert) {
+    var remodal = $('[data-remodal-id=modal6]').remodal();
+
+    assert.strictEqual(remodal.settings.hashTracking, false, 'a boolean option is parsed');
+    assert.strictEqual(remodal.settings.someNumber, 42, 'an integer option is parsed');
+    assert.strictEqual(remodal.settings.someFloat, 1.5, 'a float option is parsed');
+    assert.strictEqual(remodal.settings.flag, undefined, 'an option without a value is undefined');
+  });
+
+  QUnit.test('Options parsing of an object', function(assert) {
+    var remodal = $('[data-remodal-id=modal7]').remodal();
+
+    assert.strictEqual(remodal.settings.hashTracking, false, 'the object is used as is');
+    assert.equal(remodal.settings.modifier, 'json-modifier', 'the modifier is applied');
+    assert.ok($('[data-remodal-id=modal7]').hasClass('json-modifier'), 'the modal has the modifier');
+  });
+
+  QUnit.asyncTest('Initialization with a matching hash opens a modal', function(assert) {
+    var remodal;
+
+    $document.one('opened', '[data-remodal-id=modal8]', function() {
+      assert.ok(true, 'the modal is opened on initialization');
+      remodal.close();
+    });
+
+    $document.one('closed', '[data-remodal-id=modal8]', function() {
+      assert.notOk(location.hash.replace('#', ''), 'the hash is cleared');
+      QUnit.start();
+    });
+
+    location.hash = '#modal8';
+    remodal = $('[data-remodal-id=modal8]').remodal();
+  });
+
+  QUnit.asyncTest('An unknown hash does not open anything', function(assert) {
+    $document.one('opening', function() {
+      assert.ok(false, 'nothing is opened');
+    });
+
+    location.hash = '#there-is-no-such-modal';
+
+    setTimeout(function() {
+      assert.equal($('.remodal-is-opened').length, 0, 'there are no opened modals');
+
+      $document.off('opening');
+      location.hash = '#';
+      QUnit.start();
+    }, 100);
+  });
+
+  QUnit.asyncTest('A malformed hash does not throw', function(assert) {
+    location.hash = '#][';
+
+    setTimeout(function() {
+      assert.equal($('.remodal-is-opened').length, 0, 'there are no opened modals');
+
+      location.hash = '#';
+      QUnit.start();
+    }, 100);
+  });
+
+  QUnit.asyncTest('The hash of a modal with disabled hash tracking is ignored', function(assert) {
+    var remodal = $('[data-remodal-id=modal2]').remodal();
+
+    location.hash = '#modal2';
+
+    setTimeout(function() {
+      assert.equal(remodal.getState(), 'closed', 'the modal is not opened');
+
+      location.hash = '#';
+      QUnit.start();
+    }, 100);
+  });
+
+  // Removes all the instances, so it should be the last test
+  QUnit.test('#destroy of the last instance removes shared elements', function(assert) {
+    var $bg = $('.remodal-bg');
+
+    var instances = $.grep($.remodal.lookup, function(instance) {
+      return !!instance;
+    });
+
+    $.each(instances, function(index, instance) {
+      instance.destroy();
+    });
+
+    assert.equal(countInstances(), 0, 'there are no instances');
+    assert.equal($('.remodal-overlay').length, 0, 'the overlay is removed');
+    assert.notOk(
+      $bg.hasClass('remodal-is-closed') ||
+      $bg.hasClass('remodal-is-closing') ||
+      $bg.hasClass('remodal-is-opening') ||
+      $bg.hasClass('remodal-is-opened'),
+      'the background has no state classes');
   });
 
 }(window.jQuery || window.Zepto, location, document));

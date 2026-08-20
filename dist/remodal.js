@@ -38,19 +38,26 @@
   var NAMESPACE = global.REMODAL_GLOBALS && global.REMODAL_GLOBALS.NAMESPACE || PLUGIN_NAME;
 
   /**
+   * Returns namespaced events
+   * @private
+   * @param {Array} events
+   * @returns {String}
+   */
+  function getNamespacedEvents(events) {
+    return $.map(events, function(eventName) {
+      return eventName + '.' + NAMESPACE;
+    }).join(' ');
+  }
+
+  /**
    * Animationstart event with vendor prefixes
    * @private
    * @const
    * @type {String}
    */
-  var ANIMATIONSTART_EVENTS = $.map(
-    ['animationstart', 'webkitAnimationStart', 'MSAnimationStart', 'oAnimationStart'],
-
-    function(eventName) {
-      return eventName + '.' + NAMESPACE;
-    }
-
-  ).join(' ');
+  var ANIMATIONSTART_EVENTS = getNamespacedEvents(
+    ['animationstart', 'webkitAnimationStart', 'MSAnimationStart', 'oAnimationStart']
+  );
 
   /**
    * Animationend event with vendor prefixes
@@ -58,14 +65,17 @@
    * @const
    * @type {String}
    */
-  var ANIMATIONEND_EVENTS = $.map(
-    ['animationend', 'webkitAnimationEnd', 'MSAnimationEnd', 'oAnimationEnd'],
+  var ANIMATIONEND_EVENTS = getNamespacedEvents(
+    ['animationend', 'webkitAnimationEnd', 'MSAnimationEnd', 'oAnimationEnd']
+  );
 
-    function(eventName) {
-      return eventName + '.' + NAMESPACE;
-    }
-
-  ).join(' ');
+  /**
+   * All animation events
+   * @private
+   * @const
+   * @type {String}
+   */
+  var ALL_ANIMATION_EVENTS = ANIMATIONSTART_EVENTS + ' ' + ANIMATIONEND_EVENTS;
 
   /**
    * Default settings
@@ -95,6 +105,27 @@
     OPENING: 'opening',
     OPENED: 'opened'
   };
+
+  /**
+   * Elements of a Remodal instance
+   * @private
+   * @const
+   * @type {Array}
+   */
+  var INSTANCE_ELEMENTS = ['$bg', '$overlay', '$wrapper', '$modal'];
+
+  /**
+   * All state classes
+   * @private
+   * @const
+   * @type {String}
+   */
+  var ALL_STATES = [
+    namespacify('is', STATES.CLOSING),
+    namespacify('is', STATES.OPENING),
+    namespacify('is', STATES.CLOSED),
+    namespacify('is', STATES.OPENED)
+  ].join(' ');
 
   /**
    * Reasons of the state change.
@@ -146,6 +177,62 @@
   var scrollTop;
 
   /**
+   * Iterates over the elements of an instance
+   * @private
+   * @param {Remodal} instance
+   * @param {Function} callback
+   */
+  function eachInstanceElement(instance, callback) {
+    return $.each(INSTANCE_ELEMENTS, function(index, elemName) {
+      return callback(instance[elemName]);
+    });
+  }
+
+  /**
+   * Removes animation listeners from an instance
+   * @private
+   * @param {Remodal} instance
+   */
+  function removeAnimationListeners(instance) {
+    eachInstanceElement(instance, function($elem) {
+      $elem.off(ALL_ANIMATION_EVENTS);
+    });
+  }
+
+  /**
+   * Returns a prefixed CSS property
+   * @private
+   * @param {jQuery} $elem
+   * @param {String} property
+   * @param {*} defaultValue
+   * @returns {*}
+   */
+  function getPrefixedCssProperty($elem, property, defaultValue) {
+    return $elem.css(property) ||
+      $elem.css('-webkit-' + property) ||
+      $elem.css('-moz-' + property) ||
+      $elem.css('-o-' + property) ||
+      $elem.css('-ms-' + property) ||
+      defaultValue;
+  }
+
+  /**
+   * Checks a prefixed CSS property
+   * @private
+   * @param {jQuery} $elem
+   * @param {String} property
+   * @param {*} value
+   * @returns {Boolean}
+   */
+  function isPrefixedCssProperty($elem, property, value) {
+    return $elem.css(property) === value &&
+      $elem.css('-webkit-' + property) === value &&
+      $elem.css('-moz-' + property) === value &&
+      $elem.css('-o-' + property) === value &&
+      $elem.css('-ms-' + property) === value;
+  }
+
+  /**
    * Returns an animation duration
    * @private
    * @param {jQuery} $elem
@@ -154,35 +241,14 @@
   function getAnimationDuration($elem) {
     if (
       IS_ANIMATION &&
-      $elem.css('animation-name') === 'none' &&
-      $elem.css('-webkit-animation-name') === 'none' &&
-      $elem.css('-moz-animation-name') === 'none' &&
-      $elem.css('-o-animation-name') === 'none' &&
-      $elem.css('-ms-animation-name') === 'none'
+      isPrefixedCssProperty($elem, 'animation-name', 'none')
     ) {
       return 0;
     }
 
-    var duration = $elem.css('animation-duration') ||
-      $elem.css('-webkit-animation-duration') ||
-      $elem.css('-moz-animation-duration') ||
-      $elem.css('-o-animation-duration') ||
-      $elem.css('-ms-animation-duration') ||
-      '0s';
-
-    var delay = $elem.css('animation-delay') ||
-      $elem.css('-webkit-animation-delay') ||
-      $elem.css('-moz-animation-delay') ||
-      $elem.css('-o-animation-delay') ||
-      $elem.css('-ms-animation-delay') ||
-      '0s';
-
-    var iterationCount = $elem.css('animation-iteration-count') ||
-      $elem.css('-webkit-animation-iteration-count') ||
-      $elem.css('-moz-animation-iteration-count') ||
-      $elem.css('-o-animation-iteration-count') ||
-      $elem.css('-ms-animation-iteration-count') ||
-      '1';
+    var duration = getPrefixedCssProperty($elem, 'animation-duration', '0s');
+    var delay = getPrefixedCssProperty($elem, 'animation-delay', '0s');
+    var iterationCount = getPrefixedCssProperty($elem, 'animation-iteration-count', '1');
 
     var max;
     var len;
@@ -245,7 +311,7 @@
    * Locks the screen
    * @private
    */
-  function lockScreen() {
+  function setScreenLock(isLocked) {
     if (IS_IOS) {
       return;
     }
@@ -255,15 +321,31 @@
     var paddingRight;
     var $body;
 
-    if (!$html.hasClass(lockedClass)) {
+    if (
+      (isLocked && !$html.hasClass(lockedClass)) ||
+      (!isLocked && $html.hasClass(lockedClass))
+    ) {
       $body = $(document.body);
 
       // Zepto does not support '-=', '+=' in the `css` method
-      paddingRight = parseInt($body.css('padding-right'), 10) + getScrollbarWidth();
+      paddingRight = parseInt($body.css('padding-right'), 10) +
+        (isLocked ? getScrollbarWidth() : -getScrollbarWidth());
 
       $body.css('padding-right', paddingRight + 'px');
-      $html.addClass(lockedClass);
+      if (isLocked) {
+        $html.addClass(lockedClass);
+      } else {
+        $html.removeClass(lockedClass);
+      }
     }
+  }
+
+  /**
+   * Locks the screen
+   * @private
+   */
+  function lockScreen() {
+    setScreenLock(true);
   }
 
   /**
@@ -271,24 +353,66 @@
    * @private
    */
   function unlockScreen() {
-    if (IS_IOS) {
-      return;
+    setScreenLock(false);
+  }
+
+  /**
+   * Returns a Remodal attribute name
+   * @private
+   * @param {String} suffix
+   * @returns {String}
+   */
+  function getAttributeName(suffix) {
+    return 'data-' + PLUGIN_NAME + '-' + suffix;
+  }
+
+  /**
+   * Returns a Remodal attribute selector
+   * @private
+   * @param {String} suffix
+   * @param {String} value
+   * @returns {String}
+   */
+  function getAttributeSelector(suffix, value) {
+    var selector = '[' + getAttributeName(suffix);
+
+    if (value !== undefined) {
+      selector += '="' + value + '"';
     }
 
-    var $html = $('html');
-    var lockedClass = namespacify('is-locked');
-    var paddingRight;
-    var $body;
+    return selector + ']';
+  }
 
-    if ($html.hasClass(lockedClass)) {
-      $body = $(document.body);
+  /**
+   * Binds a cancel or confirm button
+   * @private
+   * @param {Remodal} instance
+   * @param {String} action
+   * @param {String} reason
+   * @param {String} setting
+   */
+  function bindCancelConfirm(instance, action, reason, setting) {
+    instance.$wrapper.on('click.' + NAMESPACE, getAttributeSelector('action', action), function(e) {
+      e.preventDefault();
 
-      // Zepto does not support '-=', '+=' in the `css` method
-      paddingRight = parseInt($body.css('padding-right'), 10) - getScrollbarWidth();
+      instance.$modal.trigger(reason);
 
-      $body.css('padding-right', paddingRight + 'px');
-      $html.removeClass(lockedClass);
-    }
+      if (instance.settings[setting]) {
+        instance.close(reason);
+      }
+    });
+  }
+
+  /**
+   * Tears down an instance
+   * @private
+   * @param {Remodal} instance
+   */
+  function teardown(instance) {
+    instance.$bg.removeClass(instance.settings.modifier);
+    instance.$overlay.removeClass(instance.settings.modifier).hide();
+    instance.$wrapper.hide();
+    unlockScreen();
   }
 
   /**
@@ -302,26 +426,11 @@
   function setState(instance, state, isSilent, reason) {
 
     var newState = namespacify('is', state);
-    var allStates = [namespacify('is', STATES.CLOSING),
-                     namespacify('is', STATES.OPENING),
-                     namespacify('is', STATES.CLOSED),
-                     namespacify('is', STATES.OPENED)].join(' ');
-
-    instance.$bg
-      .removeClass(allStates)
-      .addClass(newState);
-
-    instance.$overlay
-      .removeClass(allStates)
-      .addClass(newState);
-
-    instance.$wrapper
-      .removeClass(allStates)
-      .addClass(newState);
-
-    instance.$modal
-      .removeClass(allStates)
-      .addClass(newState);
+    eachInstanceElement(instance, function($elem) {
+      $elem
+        .removeClass(ALL_STATES)
+        .addClass(newState);
+    });
 
     instance.state = state;
     !isSilent && instance.$modal.trigger({
@@ -355,16 +464,14 @@
       if (--runningAnimationsCount === 0) {
 
         // Remove event listeners
-        $.each(['$bg', '$overlay', '$wrapper', '$modal'], function(index, elemName) {
-          instance[elemName].off(ANIMATIONSTART_EVENTS + ' ' + ANIMATIONEND_EVENTS);
-        });
+        removeAnimationListeners(instance);
 
         doAfterAnimation();
       }
     };
 
-    $.each(['$bg', '$overlay', '$wrapper', '$modal'], function(index, elemName) {
-      instance[elemName]
+    eachInstanceElement(instance, function($elem) {
+      $elem
         .on(ANIMATIONSTART_EVENTS, handleAnimationStart)
         .on(ANIMATIONEND_EVENTS, handleAnimationEnd);
     });
@@ -372,17 +479,17 @@
     doBeforeAnimation();
 
     // If the animation is not supported by a browser or its duration is 0
-    if (
-      getAnimationDuration(instance.$bg) === 0 &&
-      getAnimationDuration(instance.$overlay) === 0 &&
-      getAnimationDuration(instance.$wrapper) === 0 &&
-      getAnimationDuration(instance.$modal) === 0
-    ) {
+    var isAnimationDurationZero = true;
+
+    eachInstanceElement(instance, function($elem) {
+      isAnimationDurationZero = getAnimationDuration($elem) === 0;
+      return isAnimationDurationZero;
+    });
+
+    if (isAnimationDurationZero) {
 
       // Remove event listeners
-      $.each(['$bg', '$overlay', '$wrapper', '$modal'], function(index, elemName) {
-        instance[elemName].off(ANIMATIONSTART_EVENTS + ' ' + ANIMATIONEND_EVENTS);
-      });
+      removeAnimationListeners(instance);
 
       doAfterAnimation();
     }
@@ -398,14 +505,9 @@
       return;
     }
 
-    $.each(['$bg', '$overlay', '$wrapper', '$modal'], function(index, elemName) {
-      instance[elemName].off(ANIMATIONSTART_EVENTS + ' ' + ANIMATIONEND_EVENTS);
-    });
+    removeAnimationListeners(instance);
 
-    instance.$bg.removeClass(instance.settings.modifier);
-    instance.$overlay.removeClass(instance.settings.modifier).hide();
-    instance.$wrapper.hide();
-    unlockScreen();
+    teardown(instance);
     setState(instance, STATES.CLOSED, true);
   }
 
@@ -483,9 +585,7 @@
 
       // Catch syntax error if your hash is bad
       try {
-        $elem = $(
-          '[data-' + PLUGIN_NAME + '-id="' + id + '"]'
-        );
+        $elem = $(getAttributeSelector('id', id));
       } catch (err) {}
 
       if ($elem && $elem.length) {
@@ -545,33 +645,27 @@
     $appendTo.append(remodal.$wrapper);
 
     // Add the event listener for the close button
-    remodal.$wrapper.on('click.' + NAMESPACE, '[data-' + PLUGIN_NAME + '-action="close"]', function(e) {
+    remodal.$wrapper.on('click.' + NAMESPACE, getAttributeSelector('action', 'close'), function(e) {
       e.preventDefault();
 
       remodal.close();
     });
 
     // Add the event listener for the cancel button
-    remodal.$wrapper.on('click.' + NAMESPACE, '[data-' + PLUGIN_NAME + '-action="cancel"]', function(e) {
-      e.preventDefault();
-
-      remodal.$modal.trigger(STATE_CHANGE_REASONS.CANCELLATION);
-
-      if (remodal.settings.closeOnCancel) {
-        remodal.close(STATE_CHANGE_REASONS.CANCELLATION);
-      }
-    });
+    bindCancelConfirm(
+      remodal,
+      'cancel',
+      STATE_CHANGE_REASONS.CANCELLATION,
+      'closeOnCancel'
+    );
 
     // Add the event listener for the confirm button
-    remodal.$wrapper.on('click.' + NAMESPACE, '[data-' + PLUGIN_NAME + '-action="confirm"]', function(e) {
-      e.preventDefault();
-
-      remodal.$modal.trigger(STATE_CHANGE_REASONS.CONFIRMATION);
-
-      if (remodal.settings.closeOnConfirm) {
-        remodal.close(STATE_CHANGE_REASONS.CONFIRMATION);
-      }
-    });
+    bindCancelConfirm(
+      remodal,
+      'confirm',
+      STATE_CHANGE_REASONS.CONFIRMATION,
+      'closeOnConfirm'
+    );
 
     // Add the event listener for the overlay
     remodal.$wrapper.on('click.' + NAMESPACE, function(e) {
@@ -600,7 +694,7 @@
       return;
     }
 
-    id = remodal.$modal.attr('data-' + PLUGIN_NAME + '-id');
+    id = remodal.$modal.attr(getAttributeName('id'));
 
     if (id && remodal.settings.hashTracking) {
       scrollTop = $(window).scrollTop();
@@ -645,7 +739,7 @@
 
     if (
       remodal.settings.hashTracking &&
-      remodal.$modal.attr('data-' + PLUGIN_NAME + '-id') === location.hash.substr(1)
+      remodal.$modal.attr(getAttributeName('id')) === location.hash.substr(1)
     ) {
       location.hash = '';
       $(window).scrollTop(scrollTop);
@@ -657,10 +751,7 @@
       },
 
       function() {
-        remodal.$bg.removeClass(remodal.settings.modifier);
-        remodal.$overlay.removeClass(remodal.settings.modifier).hide();
-        remodal.$wrapper.hide();
-        unlockScreen();
+        teardown(remodal);
 
         setState(remodal, STATES.CLOSED, false, reason);
       },
@@ -695,11 +786,7 @@
 
     if (instanceCount === 0) {
       this.$overlay.remove();
-      this.$bg.removeClass(
-        namespacify('is', STATES.CLOSING) + ' ' +
-        namespacify('is', STATES.OPENING) + ' ' +
-        namespacify('is', STATES.CLOSED) + ' ' +
-        namespacify('is', STATES.OPENED));
+      this.$bg.removeClass(ALL_STATES);
     }
   };
 
@@ -731,7 +818,7 @@
 
         if (
           instance.settings.hashTracking &&
-          $elem.attr('data-' + PLUGIN_NAME + '-id') === location.hash.substr(1)
+          $elem.attr(getAttributeName('id')) === location.hash.substr(1)
         ) {
           instance.open();
         }
@@ -746,12 +833,12 @@
   $(document).ready(function() {
 
     // data-remodal-target opens a modal window with the special Id
-    $(document).on('click', '[data-' + PLUGIN_NAME + '-target]', function(e) {
+    $(document).on('click', getAttributeSelector('target'), function(e) {
       e.preventDefault();
 
       var elem = e.currentTarget;
-      var id = elem.getAttribute('data-' + PLUGIN_NAME + '-target');
-      var $target = $('[data-' + PLUGIN_NAME + '-id="' + id + '"]');
+      var id = elem.getAttribute(getAttributeName('target'));
+      var $target = $(getAttributeSelector('id', id));
 
       $[PLUGIN_NAME].lookup[$target.data(PLUGIN_NAME)].open();
     });

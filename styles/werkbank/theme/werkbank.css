@@ -1,0 +1,581 @@
+/* ==========================================================================
+   WERKBANK – Theme-Overrides für prosilver (phpBB 3.3.x)
+   Dunkles Navy-Chrome (Header, Kategorie-Leisten, Footer) über hellem
+   Inhaltsbereich, mit einem klaren, gesättigten Blau als Akzentfarbe für
+   Links, Buttons und Ungelesen-Zustände. prosilver bleibt unverändert;
+   diese Datei überschreibt ausschließlich per CSS.
+   ========================================================================== */
+
+:root {
+	/* Farben – Inhalt (Light) */
+	--wb-bg: #f5f4f1;
+	--wb-surface: #ffffff;
+	--wb-surface-alt: #faf9f7;
+	--wb-text: #211f1d;
+	--wb-text-secondary: #6b6864;
+	--wb-text-tertiary: #918d87;
+	--wb-border: #e4e2dd;
+	--wb-border-strong: #d3d0ca;
+	--wb-accent: #2f6fd6;
+	--wb-accent-strong: #1f52ad;
+	--wb-accent-soft: rgba(47, 111, 214, 0.08);
+	--wb-accent-soft-strong: rgba(47, 111, 214, 0.14);
+	--wb-shadow-soft: 0 4px 16px rgba(33, 31, 29, 0.07);
+
+	/* Farben – Navy-Chrome (Header, Kategorie-Leisten, Footer) */
+	--wb-navy-900: #121a24;
+	--wb-navy-800: #1b2635;
+	--wb-navy-700: #243245;
+	--wb-navy-border: rgba(255, 255, 255, 0.09);
+	--wb-on-navy: #eef1f5;
+	--wb-on-navy-secondary: #9fb0c3;
+
+	/* Radius */
+	--wb-radius-sm: 6px;
+	--wb-radius-md: 8px;
+}
+
+/* ==========================================================================
+   BASE
+   ========================================================================== */
+html {
+	font-size: 15px;
+}
+
+body {
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+	background: var(--wb-bg);
+	color: var(--wb-text);
+	line-height: 1.5;
+	-webkit-font-smoothing: antialiased;
+	font-size: 1rem;
+}
+
+.wrap {
+	max-width: 1180px;
+	background: transparent;
+	border: none;
+	border-radius: 0;
+	box-shadow: none;
+}
+
+a,
+a:visited,
+.postlink,
+.postlink:visited {
+	color: var(--wb-accent);
+	text-decoration: none;
+}
+
+a:hover,
+.postlink:hover {
+	color: var(--wb-accent-strong);
+	text-decoration: underline;
+}
+
+h1, h2, h3 {
+	color: var(--wb-text);
+}
+
+/* ==========================================================================
+   HEADER (Navy-Chrome)
+   ========================================================================== */
+#page-header {
+	margin-bottom: 0;
+}
+
+.headerbar {
+	background: linear-gradient(180deg, var(--wb-navy-800) 0%, var(--wb-navy-900) 100%);
+	border-bottom: 1px solid var(--wb-navy-border);
+	border-radius: var(--wb-radius-md) var(--wb-radius-md) 0 0;
+	color: var(--wb-on-navy-secondary);
+	margin-bottom: 0;
+	padding: 6px 10px 12px;
+}
+
+.headerbar h1,
+#site-description h1 {
+	color: var(--wb-on-navy);
+	font-weight: 800;
+	letter-spacing: -0.01em;
+	font-size: 1.625rem;
+	margin-bottom: 4px;
+}
+
+#site-description p {
+	color: var(--wb-on-navy-secondary);
+	font-size: 0.9375rem;
+}
+
+.headerbar a,
+.headerbar a:visited {
+	color: var(--wb-on-navy);
+}
+
+.headerbar a:hover {
+	color: #ffffff;
+}
+
+/* Suche im Header */
+.search-header {
+	background: rgba(255, 255, 255, 0.07);
+	border: 1px solid var(--wb-navy-border);
+	border-radius: var(--wb-radius-sm);
+	box-shadow: none;
+}
+
+.search-header .inputbox {
+	background: transparent;
+	border: none;
+	color: var(--wb-on-navy);
+}
+
+.search-header .inputbox::placeholder {
+	color: var(--wb-on-navy-secondary);
+}
+
+.search-header .button-search,
+.search-header .button-search-end {
+	background: transparent;
+	border: none;
+	color: var(--wb-on-navy-secondary);
+}
+
+.search-header .button-search:hover,
+.search-header .button-search-end:hover {
+	color: var(--wb-on-navy);
+}
+
+/* ==========================================================================
+   NAVIGATION (Utility-Bar-Optik)
+   ========================================================================== */
+.navbar {
+	background: var(--wb-navy-900);
+	border-radius: 0;
+	padding: 3px 10px;
+}
+
+.navbar .linklist > li > a,
+.navbar .linklist > li > a:visited,
+.navbar .dropdown-toggle,
+.navbar .breadcrumbs .crumb a,
+.navbar .breadcrumbs .crumb a:visited {
+	color: var(--wb-on-navy-secondary);
+	font-size: 0.875rem;
+	font-weight: 500;
+}
+
+.navbar .linklist > li > a:hover,
+.navbar .breadcrumbs .crumb a:hover {
+	color: var(--wb-on-navy);
+	text-decoration: none;
+}
+
+.navbar .icon,
+.navbar .linklist .icon {
+	color: var(--wb-on-navy-secondary);
+}
+
+/* Untere Breadcrumb-Leiste hell wie im Entwurf */
+#page-body .navbar,
+#page-footer .navbar {
+	background: var(--wb-surface-alt);
+	border: 1px solid var(--wb-border);
+	border-radius: var(--wb-radius-sm);
+}
+
+#page-body .navbar .linklist > li > a,
+#page-footer .navbar .linklist > li > a,
+#page-body .navbar .breadcrumbs .crumb a,
+#page-footer .navbar .breadcrumbs .crumb a,
+#page-body .navbar .icon,
+#page-footer .navbar .icon {
+	color: var(--wb-text-secondary);
+}
+
+#page-body .navbar .linklist > li > a:hover,
+#page-footer .navbar .linklist > li > a:hover,
+#page-body .navbar .breadcrumbs .crumb a:hover,
+#page-footer .navbar .breadcrumbs .crumb a:hover {
+	color: var(--wb-accent);
+}
+
+/* Dropdowns */
+.dropdown .dropdown-contents {
+	background: var(--wb-surface);
+	border: 1px solid var(--wb-border);
+	border-radius: var(--wb-radius-sm);
+	box-shadow: var(--wb-shadow-soft);
+	color: var(--wb-text);
+}
+
+.dropdown .pointer,
+.dropdown .pointer-inner {
+	border-color: var(--wb-surface) transparent;
+}
+
+/* ==========================================================================
+   KATEGORIE-LEISTEN & FORENLISTE
+   ========================================================================== */
+.forabg,
+.forumbg {
+	background: linear-gradient(180deg, var(--wb-navy-700) 0%, var(--wb-navy-800) 100%);
+	border: none;
+	border-radius: var(--wb-radius-md) var(--wb-radius-md) 0 0;
+	box-shadow: none;
+	margin-bottom: 28px;
+	padding: 0;
+}
+
+.forabg .inner,
+.forumbg .inner {
+	border-radius: 0 0 var(--wb-radius-md) var(--wb-radius-md);
+	overflow: hidden;
+}
+
+/* Kopfzeile der Kategorie */
+ul.topiclist.forums,
+ul.topiclist.topics,
+ul.topiclist.cplist {
+	background: var(--wb-surface);
+	border: 1px solid var(--wb-border);
+	border-top: none;
+	border-radius: 0 0 var(--wb-radius-md) var(--wb-radius-md);
+}
+
+li.header dt,
+li.header dd,
+li.header dt a,
+li.header dd a {
+	color: var(--wb-on-navy) !important;
+	font-size: 0.75rem;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+li.header dd {
+	color: var(--wb-on-navy-secondary) !important;
+}
+
+ul.topiclist li.header {
+	padding-top: 10px;
+	padding-bottom: 10px;
+}
+
+/* Foren-/Themenzeilen */
+ul.topiclist li.row {
+	background: var(--wb-surface);
+	border-bottom: 1px solid var(--wb-border);
+	border-top: none;
+	padding: 6px 0;
+}
+
+ul.topiclist li.row:last-child {
+	border-bottom: none;
+}
+
+ul.topiclist li.row:hover {
+	background: var(--wb-surface-alt);
+}
+
+ul.topiclist li.row dl {
+	position: relative;
+}
+
+ul.topiclist dt a.forumtitle,
+ul.topiclist dt a.topictitle {
+	color: var(--wb-text);
+	font-size: 0.9375rem;
+	font-weight: 600;
+}
+
+ul.topiclist dt a.forumtitle:hover,
+ul.topiclist dt a.topictitle:hover {
+	color: var(--wb-accent);
+	text-decoration: none;
+}
+
+ul.topiclist dt .forum-description,
+ul.topiclist dt {
+	color: var(--wb-text-secondary);
+	font-size: 0.8125rem;
+}
+
+ul.topiclist dd {
+	border-left: none;
+	color: var(--wb-text-secondary);
+	font-size: 0.8125rem;
+}
+
+dd.posts, dd.topics, dd.views {
+	color: var(--wb-text-secondary);
+}
+
+dd.lastpost span {
+	color: var(--wb-text-tertiary);
+	font-size: 0.75rem;
+}
+
+dd.lastpost a.lastsubject,
+dd.lastpost .username {
+	color: var(--wb-text);
+	font-size: 0.8125rem;
+	font-weight: 600;
+}
+
+/* Unterforen-Zeile */
+.subforum,
+strong.subforum-title {
+	color: var(--wb-text-tertiary);
+	font-size: 0.75rem;
+}
+
+a.subforum,
+a.subforum:visited {
+	color: var(--wb-text-secondary);
+}
+
+a.subforum:hover {
+	color: var(--wb-accent);
+}
+
+/* Ungelesen-Zustand: dezente linke Akzentlinie + Akzent-Hintergrund */
+ul.topiclist li.row dl.forum_unread,
+ul.topiclist li.row dl.forum_unread_subforum,
+ul.topiclist li.row dl.forum_unread_locked,
+ul.topiclist li.row dl.topic_unread,
+ul.topiclist li.row dl.topic_unread_mine,
+ul.topiclist li.row dl.topic_unread_hot,
+ul.topiclist li.row dl.topic_unread_hot_mine,
+ul.topiclist li.row dl.topic_unread_locked,
+ul.topiclist li.row dl.topic_unread_locked_mine,
+ul.topiclist li.row dl.announce_unread,
+ul.topiclist li.row dl.announce_unread_mine,
+ul.topiclist li.row dl.announce_unread_locked,
+ul.topiclist li.row dl.announce_unread_locked_mine,
+ul.topiclist li.row dl.global_unread,
+ul.topiclist li.row dl.global_unread_mine,
+ul.topiclist li.row dl.global_unread_locked,
+ul.topiclist li.row dl.global_unread_locked_mine,
+ul.topiclist li.row dl.sticky_unread,
+ul.topiclist li.row dl.sticky_unread_mine,
+ul.topiclist li.row dl.sticky_unread_locked,
+ul.topiclist li.row dl.sticky_unread_locked_mine {
+	background-color: var(--wb-accent-soft);
+	box-shadow: inset 3px 0 0 var(--wb-accent);
+}
+
+ul.topiclist li.row dl.forum_unread dt a.forumtitle,
+ul.topiclist li.row dl.topic_unread dt a.topictitle,
+ul.topiclist li.row dl.topic_unread_mine dt a.topictitle,
+ul.topiclist li.row dl.topic_unread_hot dt a.topictitle {
+	font-weight: 700;
+}
+
+/* Runde Icon-Badges: gelesen = Navy, ungelesen = Akzent-Blau */
+ul.topiclist dl.icon dt .icon,
+ul.topiclist dl.icon dt div.list-inner > .icon {
+	color: #243245;
+}
+
+ul.topiclist dl.icon dt {
+	background-position: 12px 50%;
+}
+
+.icon.icon-blue,
+.icon.icon-red {
+	color: var(--wb-accent);
+}
+
+.row .icon,
+.forum_read:before,
+.topic_read:before {
+	color: var(--wb-navy-700);
+}
+
+.forum_unread:before,
+.forum_unread_subforum:before,
+.topic_unread:before {
+	color: var(--wb-accent);
+}
+
+/* ==========================================================================
+   PANELS, POSTS & CONTENT
+   ========================================================================== */
+.panel {
+	background: var(--wb-surface);
+	border: 1px solid var(--wb-border);
+	border-radius: var(--wb-radius-md);
+	box-shadow: none;
+	color: var(--wb-text);
+}
+
+.post.bg1, .post.bg2,
+.bg1, .bg2, .bg3 {
+	background: var(--wb-surface);
+}
+
+.post {
+	border: 1px solid var(--wb-border);
+	border-radius: var(--wb-radius-md);
+}
+
+.post.online {
+	background-image: none;
+	border-right: 3px solid var(--wb-accent);
+}
+
+blockquote {
+	background: var(--wb-surface-alt);
+	border: 1px solid var(--wb-border);
+	border-left: 3px solid var(--wb-accent);
+	border-radius: var(--wb-radius-sm);
+	font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+	font-style: italic;
+}
+
+.codebox {
+	background: var(--wb-surface-alt);
+	border: 1px solid var(--wb-border);
+	border-radius: var(--wb-radius-sm);
+}
+
+/* Statistik-Block ("Wer ist online", Statistiken) als helle Karte */
+.stat-block h3 {
+	border-bottom: 1px solid var(--wb-border);
+	color: var(--wb-text);
+	font-size: 0.75rem;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+
+.stat-block p {
+	color: var(--wb-text-secondary);
+	font-size: 0.8125rem;
+}
+
+/* ==========================================================================
+   BUTTONS & FORMULARE
+   ========================================================================== */
+.button,
+.button:visited {
+	background: linear-gradient(180deg, var(--wb-accent) 0%, var(--wb-accent-strong) 100%);
+	border: 1px solid var(--wb-accent);
+	border-radius: var(--wb-radius-sm);
+	box-shadow: none;
+	color: #ffffff;
+	font-weight: 600;
+	text-shadow: none;
+}
+
+.button:hover,
+.button:focus {
+	background: linear-gradient(180deg, var(--wb-accent-strong) 0%, var(--wb-accent) 100%);
+	border-color: var(--wb-accent-strong);
+	color: #ffffff;
+	text-shadow: none;
+}
+
+.button .icon,
+.button:hover .icon {
+	color: #ffffff;
+}
+
+.button-secondary,
+.button-secondary:visited {
+	background: var(--wb-surface);
+	border: 1px solid var(--wb-border-strong);
+	color: var(--wb-text-secondary);
+}
+
+.button-secondary:hover {
+	border-color: var(--wb-accent);
+	color: var(--wb-accent);
+}
+
+.inputbox {
+	background: var(--wb-surface);
+	border: 1px solid var(--wb-border-strong);
+	border-radius: var(--wb-radius-sm);
+	color: var(--wb-text);
+}
+
+.inputbox:focus,
+.inputbox:hover {
+	border-color: var(--wb-accent);
+}
+
+/* ==========================================================================
+   PAGINATION & DIVERSES
+   ========================================================================== */
+.pagination li a,
+.pagination li a:visited {
+	background: var(--wb-surface);
+	border: 1px solid var(--wb-border-strong);
+	border-radius: var(--wb-radius-sm);
+	color: var(--wb-text-secondary);
+}
+
+.pagination li a:hover {
+	background: var(--wb-accent-soft);
+	border-color: var(--wb-accent);
+	color: var(--wb-accent);
+}
+
+.pagination li.active span {
+	background: var(--wb-accent);
+	border: 1px solid var(--wb-accent);
+	border-radius: var(--wb-radius-sm);
+	color: #ffffff;
+}
+
+.rules {
+	background: var(--wb-accent-soft);
+	border: 1px solid var(--wb-border);
+	border-radius: var(--wb-radius-md);
+	color: var(--wb-text);
+}
+
+/* ==========================================================================
+   FOOTER (Navy-Chrome)
+   ========================================================================== */
+#page-footer {
+	color: var(--wb-text-secondary);
+}
+
+#page-footer .copyright {
+	background: var(--wb-navy-900);
+	border-radius: var(--wb-radius-md);
+	color: var(--wb-on-navy-secondary);
+	font-size: 0.8125rem;
+	margin-top: 20px;
+	padding: 20px;
+}
+
+#page-footer .copyright a,
+#page-footer .copyright a:visited {
+	color: var(--wb-on-navy);
+}
+
+/* ==========================================================================
+   DARK MODE (folgt der Systemeinstellung)
+   ========================================================================== */
+@media (prefers-color-scheme: dark) {
+	:root {
+		--wb-bg: #1b1a18;
+		--wb-surface: #211f1d;
+		--wb-surface-alt: #262421;
+		--wb-text: #edeae5;
+		--wb-text-secondary: #a8a49d;
+		--wb-text-tertiary: #7c7871;
+		--wb-border: #34312c;
+		--wb-border-strong: #423e38;
+		--wb-accent: #5b8fe6;
+		--wb-accent-strong: #82abee;
+		--wb-accent-soft: rgba(91, 143, 230, 0.12);
+		--wb-accent-soft-strong: rgba(91, 143, 230, 0.18);
+		--wb-shadow-soft: 0 4px 16px rgba(0, 0, 0, 0.3);
+	}
+}

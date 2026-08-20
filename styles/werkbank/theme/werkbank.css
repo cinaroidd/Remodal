@@ -1,9 +1,9 @@
 /* ==========================================================================
-   WERKBANK – Theme-Overrides für prosilver (phpBB 3.3.x)
-   Dunkles Navy-Chrome (Header, Kategorie-Leisten, Footer) über hellem
-   Inhaltsbereich, mit einem klaren, gesättigten Blau als Akzentfarbe für
-   Links, Buttons und Ungelesen-Zustände. prosilver bleibt unverändert;
-   diese Datei überschreibt ausschließlich per CSS.
+   WERKBANK – Theme für prosilver (phpBB 3.3.x)
+   Dunkles Navy-Chrome (Header, Utility-/Breadcrumb-Leiste, Kategorie-Leisten,
+   Footer) über hellem Inhaltsbereich, mit einem klaren, gesättigten Blau als
+   Akzentfarbe für Links, Buttons und Ungelesen-Zustände.
+   prosilver bleibt unverändert; eigene Templates liegen im Style selbst.
    ========================================================================== */
 
 :root {
@@ -21,8 +21,9 @@
 	--wb-accent-soft: rgba(47, 111, 214, 0.08);
 	--wb-accent-soft-strong: rgba(47, 111, 214, 0.14);
 	--wb-shadow-soft: 0 4px 16px rgba(33, 31, 29, 0.07);
+	--wb-intro-overlay: rgba(18, 26, 36, 0.62);
 
-	/* Farben – Navy-Chrome (Header, Kategorie-Leisten, Footer) */
+	/* Farben – Navy-Chrome */
 	--wb-navy-900: #121a24;
 	--wb-navy-800: #1b2635;
 	--wb-navy-700: #243245;
@@ -30,13 +31,15 @@
 	--wb-on-navy: #eef1f5;
 	--wb-on-navy-secondary: #9fb0c3;
 
-	/* Radius */
+	/* Radius & Layout */
 	--wb-radius-sm: 6px;
 	--wb-radius-md: 8px;
+	--wb-max-width: 1180px;
+	--wb-header-height: 60px;
 }
 
 /* ==========================================================================
-   BASE
+   BASE & LAYOUT
    ========================================================================== */
 html {
 	font-size: 15px;
@@ -46,17 +49,28 @@ body {
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 	background: var(--wb-bg);
 	color: var(--wb-text);
+	font-size: 1rem;
 	line-height: 1.5;
 	-webkit-font-smoothing: antialiased;
-	font-size: 1rem;
+	padding: 0;
 }
 
+/* Voll­breites Chrome, Inhalt begrenzt */
 .wrap {
-	max-width: 1180px;
+	max-width: none;
 	background: transparent;
 	border: none;
 	border-radius: 0;
 	box-shadow: none;
+	margin: 0;
+	padding: 0;
+	min-width: 0;
+}
+
+#page-body {
+	max-width: var(--wb-max-width);
+	margin: 0 auto;
+	padding: 28px 20px 60px;
 }
 
 a,
@@ -78,95 +92,224 @@ h1, h2, h3 {
 }
 
 /* ==========================================================================
-   HEADER (Navy-Chrome)
+   SITE-HEADER (sticky, Navy)
    ========================================================================== */
-#page-header {
-	margin-bottom: 0;
-}
-
-.headerbar {
+.wb-site-header {
+	position: sticky;
+	top: 0;
+	z-index: 30;
 	background: linear-gradient(180deg, var(--wb-navy-800) 0%, var(--wb-navy-900) 100%);
+	background-image: linear-gradient(180deg, var(--wb-navy-800) 0%, var(--wb-navy-900) 100%);
 	border-bottom: 1px solid var(--wb-navy-border);
-	border-radius: var(--wb-radius-md) var(--wb-radius-md) 0 0;
-	color: var(--wb-on-navy-secondary);
-	margin-bottom: 0;
-	padding: 6px 10px 12px;
+	margin: 0;
+	padding: 0;
+	border-radius: 0;
+	color: var(--wb-on-navy);
 }
 
-.headerbar h1,
-#site-description h1 {
-	color: var(--wb-on-navy);
-	font-weight: 800;
+.wb-header-inner {
+	max-width: var(--wb-max-width);
+	margin: 0 auto;
+	min-height: var(--wb-header-height);
+	padding: 0 20px;
+	display: flex;
+	align-items: center;
+	gap: 28px;
+}
+
+.wb-logo-area {
+	float: none;
+	width: auto;
+	flex-shrink: 0;
+}
+
+.wb-logo {
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	font-weight: 700;
+	font-size: 1.0625rem;
 	letter-spacing: -0.01em;
-	font-size: 1.625rem;
-	margin-bottom: 4px;
+	color: var(--wb-on-navy) !important;
+	text-decoration: none;
+	float: none;
+	padding: 0;
 }
 
-#site-description p {
+.wb-logo:hover {
+	text-decoration: none;
+}
+
+.wb-logo .site_logo {
+	display: none;
+}
+
+.wb-logo-mark {
+	width: 26px;
+	height: 26px;
+	border-radius: var(--wb-radius-sm);
+	background: linear-gradient(180deg, var(--wb-accent) 0%, var(--wb-accent-strong) 100%);
+	color: #fff;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 0.8125rem;
+	font-weight: 700;
+}
+
+.wb-primary-nav {
+	display: flex;
+	align-items: center;
+	gap: 22px;
+	flex: 1;
+	min-width: 0;
+}
+
+.wb-primary-nav a {
+	font-size: 0.875rem;
+	font-weight: 500;
 	color: var(--wb-on-navy-secondary);
-	font-size: 0.9375rem;
+	padding: 6px 2px;
+	border-bottom: 2px solid transparent;
+	text-decoration: none;
+	white-space: nowrap;
 }
 
-.headerbar a,
-.headerbar a:visited {
+.wb-primary-nav a:hover {
 	color: var(--wb-on-navy);
+	text-decoration: none;
 }
 
-.headerbar a:hover {
-	color: #ffffff;
+.wb-primary-nav a.is-active {
+	color: var(--wb-on-navy);
+	border-bottom-color: var(--wb-accent);
+}
+
+.wb-header-actions {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	margin-left: auto;
 }
 
 /* Suche im Header */
-.search-header {
+.wb-search {
+	float: none;
+	margin: 0;
+}
+
+.wb-search .inputbox {
+	width: 200px;
+	padding: 7px 10px;
+	font-size: 0.8125rem;
 	background: rgba(255, 255, 255, 0.07);
 	border: 1px solid var(--wb-navy-border);
 	border-radius: var(--wb-radius-sm);
+	color: var(--wb-on-navy);
+	height: auto;
+}
+
+.wb-search .inputbox::placeholder {
+	color: var(--wb-on-navy-secondary);
+}
+
+.wb-search .inputbox:focus {
+	background: rgba(255, 255, 255, 0.1);
+}
+
+.wb-search .button-search,
+.wb-search .button-search-end {
+	background: transparent;
+	border: 1px solid var(--wb-navy-border);
+	border-left: none;
+	color: var(--wb-on-navy-secondary);
 	box-shadow: none;
+	padding: 7px 8px;
+	height: auto;
+	float: none;
 }
 
-.search-header .inputbox {
-	background: transparent;
-	border: none;
+.wb-search .button-search:hover,
+.wb-search .button-search-end:hover {
 	color: var(--wb-on-navy);
+	background: rgba(255, 255, 255, 0.07);
 }
 
-.search-header .inputbox::placeholder {
+.wb-search fieldset {
+	display: flex;
+	align-items: stretch;
+}
+
+/* Anmelden/Registrieren */
+.wb-user-area {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+}
+
+.wb-link-muted,
+.wb-link-muted:visited {
+	font-size: 0.8125rem;
+	font-weight: 500;
 	color: var(--wb-on-navy-secondary);
+	white-space: nowrap;
 }
 
-.search-header .button-search,
-.search-header .button-search-end {
-	background: transparent;
-	border: none;
-	color: var(--wb-on-navy-secondary);
-}
-
-.search-header .button-search:hover,
-.search-header .button-search-end:hover {
+.wb-link-muted:hover {
 	color: var(--wb-on-navy);
+	text-decoration: none;
+}
+
+.wb-btn-accent,
+.wb-btn-accent:visited {
+	font-size: 0.8125rem;
+	font-weight: 600;
+	color: #fff;
+	background: linear-gradient(180deg, var(--wb-accent) 0%, var(--wb-accent-strong) 100%);
+	border: 1px solid var(--wb-accent);
+	padding: 6px 13px;
+	border-radius: var(--wb-radius-sm);
+	white-space: nowrap;
+	text-decoration: none;
+}
+
+.wb-btn-accent:hover {
+	background: linear-gradient(180deg, var(--wb-accent-strong) 0%, var(--wb-accent) 100%);
+	color: #fff;
+	text-decoration: none;
 }
 
 /* ==========================================================================
-   NAVIGATION (Utility-Bar-Optik)
+   UTILITY-/BREADCRUMB-LEISTE (prosilver navbar, dunkel)
    ========================================================================== */
 .navbar {
 	background: var(--wb-navy-900);
 	border-radius: 0;
-	padding: 3px 10px;
+	border-bottom: 1px solid var(--wb-navy-border);
+	padding: 0;
+}
+
+.navbar .inner {
+	max-width: var(--wb-max-width);
+	margin: 0 auto;
+	padding: 3px 20px;
 }
 
 .navbar .linklist > li > a,
 .navbar .linklist > li > a:visited,
 .navbar .dropdown-toggle,
 .navbar .breadcrumbs .crumb a,
-.navbar .breadcrumbs .crumb a:visited {
+.navbar .breadcrumbs .crumb a:visited,
+.navbar .header-avatar,
+.navbar .header-avatar:visited {
 	color: var(--wb-on-navy-secondary);
-	font-size: 0.875rem;
+	font-size: 0.8125rem;
 	font-weight: 500;
 }
 
 .navbar .linklist > li > a:hover,
-.navbar .breadcrumbs .crumb a:hover {
+.navbar .breadcrumbs .crumb a:hover,
+.navbar .header-avatar:hover {
 	color: var(--wb-on-navy);
 	text-decoration: none;
 }
@@ -176,36 +319,31 @@ h1, h2, h3 {
 	color: var(--wb-on-navy-secondary);
 }
 
-/* Untere Breadcrumb-Leiste hell wie im Entwurf */
-#page-body .navbar,
+.navbar .linklist > li > a:hover .icon {
+	color: var(--wb-on-navy);
+}
+
+.navbar .badge {
+	background-color: var(--wb-accent);
+}
+
+/* Untere Navbar (Footer-Bereich) genauso dunkel */
 #page-footer .navbar {
-	background: var(--wb-surface-alt);
-	border: 1px solid var(--wb-border);
-	border-radius: var(--wb-radius-sm);
+	border-top: 1px solid var(--wb-navy-border);
+	border-bottom: none;
 }
 
-#page-body .navbar .linklist > li > a,
-#page-footer .navbar .linklist > li > a,
-#page-body .navbar .breadcrumbs .crumb a,
-#page-footer .navbar .breadcrumbs .crumb a,
-#page-body .navbar .icon,
-#page-footer .navbar .icon {
-	color: var(--wb-text-secondary);
-}
-
-#page-body .navbar .linklist > li > a:hover,
-#page-footer .navbar .linklist > li > a:hover,
-#page-body .navbar .breadcrumbs .crumb a:hover,
-#page-footer .navbar .breadcrumbs .crumb a:hover {
-	color: var(--wb-accent);
-}
-
-/* Dropdowns */
+/* Dropdowns hell */
 .dropdown .dropdown-contents {
 	background: var(--wb-surface);
 	border: 1px solid var(--wb-border);
 	border-radius: var(--wb-radius-sm);
 	box-shadow: var(--wb-shadow-soft);
+	color: var(--wb-text);
+}
+
+.dropdown .dropdown-contents a,
+.dropdown .dropdown-contents a:visited {
 	color: var(--wb-text);
 }
 
@@ -215,11 +353,43 @@ h1, h2, h3 {
 }
 
 /* ==========================================================================
+   INTRO (nur Startseite)
+   ========================================================================== */
+.wb-intro {
+	background-image: linear-gradient(var(--wb-intro-overlay), var(--wb-intro-overlay)),
+		linear-gradient(120deg, var(--wb-navy-700) 0%, var(--wb-navy-900) 100%);
+	background-size: cover;
+	background-position: center 40%;
+}
+
+.wb-intro-inner {
+	max-width: var(--wb-max-width);
+	margin: 0 auto;
+	padding: 34px 20px;
+}
+
+.wb-intro h1 {
+	margin: 0 0 7px;
+	font-size: 1.625rem;
+	font-weight: 800;
+	letter-spacing: -0.01em;
+	color: #fff;
+}
+
+.wb-intro p {
+	margin: 0;
+	max-width: 62ch;
+	font-size: 0.9375rem;
+	color: rgba(255, 255, 255, 0.82);
+}
+
+/* ==========================================================================
    KATEGORIE-LEISTEN & FORENLISTE
    ========================================================================== */
 .forabg,
 .forumbg {
 	background: linear-gradient(180deg, var(--wb-navy-700) 0%, var(--wb-navy-800) 100%);
+	background-image: linear-gradient(180deg, var(--wb-navy-700) 0%, var(--wb-navy-800) 100%);
 	border: none;
 	border-radius: var(--wb-radius-md) var(--wb-radius-md) 0 0;
 	box-shadow: none;
@@ -233,7 +403,6 @@ h1, h2, h3 {
 	overflow: hidden;
 }
 
-/* Kopfzeile der Kategorie */
 ul.topiclist.forums,
 ul.topiclist.topics,
 ul.topiclist.cplist {
@@ -241,6 +410,12 @@ ul.topiclist.cplist {
 	border: 1px solid var(--wb-border);
 	border-top: none;
 	border-radius: 0 0 var(--wb-radius-md) var(--wb-radius-md);
+}
+
+/* Kopfzeile */
+ul.topiclist li.header {
+	padding-top: 10px;
+	padding-bottom: 10px;
 }
 
 li.header dt,
@@ -258,17 +433,12 @@ li.header dd {
 	color: var(--wb-on-navy-secondary) !important;
 }
 
-ul.topiclist li.header {
-	padding-top: 10px;
-	padding-bottom: 10px;
-}
-
-/* Foren-/Themenzeilen */
+/* Zeilen */
 ul.topiclist li.row {
 	background: var(--wb-surface);
 	border-bottom: 1px solid var(--wb-border);
 	border-top: none;
-	padding: 6px 0;
+	padding: 7px 4px;
 }
 
 ul.topiclist li.row:last-child {
@@ -283,6 +453,57 @@ ul.topiclist li.row dl {
 	position: relative;
 }
 
+/* Folder-Hintergrundbilder aus prosilver ausblenden; stattdessen runde Badges */
+ul.topiclist li.row dl.row-item {
+	background-image: none !important;
+}
+
+ul.topiclist li.row dl.row-item dt,
+ul.topiclist li.row dl.row-item dt .list-inner {
+	background-image: none !important;
+}
+
+ul.topiclist li.row dl.row-item dt .list-inner {
+	padding-left: 66px;
+	min-height: 40px;
+}
+
+.wb-row-badge {
+	position: absolute;
+	left: 14px;
+	top: 50%;
+	transform: translateY(-50%);
+	width: 38px;
+	height: 38px;
+	border-radius: 50%;
+	background: linear-gradient(180deg, var(--wb-navy-700) 0%, var(--wb-navy-900) 100%);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	pointer-events: none;
+	z-index: 1;
+}
+
+.wb-row-badge .icon {
+	color: #fff;
+	font-size: 16px;
+	line-height: 1;
+}
+
+/* Ungelesen: Badge in Akzent-Blau */
+dl.forum_unread .wb-row-badge,
+dl.forum_unread_subforum .wb-row-badge,
+dl.forum_unread_locked .wb-row-badge,
+dl.topic_unread .wb-row-badge,
+dl.topic_unread_mine .wb-row-badge,
+dl.topic_unread_hot .wb-row-badge,
+dl.topic_unread_hot_mine .wb-row-badge,
+dl.topic_unread_locked .wb-row-badge,
+dl.topic_unread_locked_mine .wb-row-badge {
+	background: linear-gradient(180deg, var(--wb-accent) 0%, var(--wb-accent-strong) 100%);
+}
+
+/* Titel & Meta */
 ul.topiclist dt a.forumtitle,
 ul.topiclist dt a.topictitle {
 	color: var(--wb-text);
@@ -296,7 +517,6 @@ ul.topiclist dt a.topictitle:hover {
 	text-decoration: none;
 }
 
-ul.topiclist dt .forum-description,
 ul.topiclist dt {
 	color: var(--wb-text-secondary);
 	font-size: 0.8125rem;
@@ -306,6 +526,10 @@ ul.topiclist dd {
 	border-left: none;
 	color: var(--wb-text-secondary);
 	font-size: 0.8125rem;
+}
+
+ul.topiclist dd dfn {
+	color: var(--wb-text-tertiary);
 }
 
 dd.posts, dd.topics, dd.views {
@@ -324,23 +548,19 @@ dd.lastpost .username {
 	font-weight: 600;
 }
 
-/* Unterforen-Zeile */
+/* Unterforen */
 .subforum,
-strong.subforum-title {
-	color: var(--wb-text-tertiary);
-	font-size: 0.75rem;
-}
-
 a.subforum,
 a.subforum:visited {
 	color: var(--wb-text-secondary);
+	font-size: 0.75rem;
 }
 
 a.subforum:hover {
 	color: var(--wb-accent);
 }
 
-/* Ungelesen-Zustand: dezente linke Akzentlinie + Akzent-Hintergrund */
+/* Ungelesen-Zustand: linke Akzentlinie + dezente Fläche */
 ul.topiclist li.row dl.forum_unread,
 ul.topiclist li.row dl.forum_unread_subforum,
 ul.topiclist li.row dl.forum_unread_locked,
@@ -373,30 +593,21 @@ ul.topiclist li.row dl.topic_unread_hot dt a.topictitle {
 	font-weight: 700;
 }
 
-/* Runde Icon-Badges: gelesen = Navy, ungelesen = Akzent-Blau */
-ul.topiclist dl.icon dt .icon,
-ul.topiclist dl.icon dt div.list-inner > .icon {
-	color: #243245;
+/* ==========================================================================
+   ACTION-BAR / INDEX-TOOLS
+   ========================================================================== */
+.action-bar.compact,
+.action-bar {
+	font-size: 0.8125rem;
 }
 
-ul.topiclist dl.icon dt {
-	background-position: 12px 50%;
+.action-bar .mark-read,
+p.mark-read a,
+.mark-read {
+	color: var(--wb-text-secondary);
 }
 
-.icon.icon-blue,
-.icon.icon-red {
-	color: var(--wb-accent);
-}
-
-.row .icon,
-.forum_read:before,
-.topic_read:before {
-	color: var(--wb-navy-700);
-}
-
-.forum_unread:before,
-.forum_unread_subforum:before,
-.topic_unread:before {
+.action-bar .mark-read:hover {
 	color: var(--wb-accent);
 }
 
@@ -441,9 +652,19 @@ blockquote {
 	border-radius: var(--wb-radius-sm);
 }
 
-/* Statistik-Block ("Wer ist online", Statistiken) als helle Karte */
+/* Statistik-Blöcke als Karten */
+.stat-block {
+	background: var(--wb-surface);
+	border: 1px solid var(--wb-border);
+	border-radius: var(--wb-radius-md);
+	padding: 14px 16px;
+	margin-top: 14px;
+}
+
 .stat-block h3 {
 	border-bottom: 1px solid var(--wb-border);
+	padding-bottom: 6px;
+	margin-bottom: 8px;
 	color: var(--wb-text);
 	font-size: 0.75rem;
 	font-weight: 700;
@@ -454,6 +675,7 @@ blockquote {
 .stat-block p {
 	color: var(--wb-text-secondary);
 	font-size: 0.8125rem;
+	margin-bottom: 0;
 }
 
 /* ==========================================================================
@@ -539,24 +761,60 @@ blockquote {
 }
 
 /* ==========================================================================
-   FOOTER (Navy-Chrome)
+   FOOTER (Navy)
    ========================================================================== */
 #page-footer {
 	color: var(--wb-text-secondary);
+	margin-top: 0;
 }
 
 #page-footer .copyright {
 	background: var(--wb-navy-900);
-	border-radius: var(--wb-radius-md);
+	border-radius: 0;
 	color: var(--wb-on-navy-secondary);
 	font-size: 0.8125rem;
-	margin-top: 20px;
+	margin-top: 0;
 	padding: 20px;
 }
 
 #page-footer .copyright a,
 #page-footer .copyright a:visited {
 	color: var(--wb-on-navy);
+}
+
+/* ==========================================================================
+   RESPONSIVE
+   ========================================================================== */
+@media (max-width: 900px) {
+	.wb-search {
+		display: none;
+	}
+
+	.wb-header-inner {
+		gap: 16px;
+	}
+}
+
+@media (max-width: 700px) {
+	.wb-primary-nav {
+		display: none;
+	}
+
+	.wb-header-inner {
+		padding: 0 14px;
+	}
+
+	#page-body {
+		padding: 20px 14px 40px;
+	}
+
+	.wb-intro-inner {
+		padding: 20px 14px;
+	}
+
+	.wb-intro h1 {
+		font-size: 1.1875rem;
+	}
 }
 
 /* ==========================================================================
@@ -577,5 +835,6 @@ blockquote {
 		--wb-accent-soft: rgba(91, 143, 230, 0.12);
 		--wb-accent-soft-strong: rgba(91, 143, 230, 0.18);
 		--wb-shadow-soft: 0 4px 16px rgba(0, 0, 0, 0.3);
+		--wb-intro-overlay: rgba(10, 15, 22, 0.72);
 	}
 }

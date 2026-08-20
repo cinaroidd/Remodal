@@ -1,12 +1,22 @@
 !(function() {
 
+  // Only these libraries may be loaded through the lib=___ query string param
+  var ALLOWED_LIBRARIES = [
+    'jquery/dist/jquery.js',
+    'jquery2/dist/jquery.js',
+    'zepto/zepto.js'
+  ];
+
+  var DEFAULT_LIBRARY = 'jquery/dist/jquery.js';
+
   // Get any lib=___ param from the query string.
-  var library = location.search.match(/[?&]lib=(.*?)(?=&|$)/);
+  var match = location.search.match(/[?&]lib=([^&]*)/);
+  var library = match ? decodeURIComponent(match[1]) : DEFAULT_LIBRARY;
+
+  if (ALLOWED_LIBRARIES.indexOf(library) === -1) {
+    library = DEFAULT_LIBRARY;
+  }
 
   /* jshint -W060 */
-  if (library) {
-    document.write('<script src="../libs/' + library[1] + '"></script>');
-  } else {
-    document.write('<script src="http://ajax.googleapis.com/ajax/libs/jquery/1.11.1/jquery.min.js"></script>');
-  }
+  document.write('<script src="../libs/' + library + '"><\/script>');
 }());

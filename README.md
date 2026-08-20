@@ -13,7 +13,7 @@ Responsive, lightweight, fast, synchronized with CSS animations, fully customiza
 ## Notes
 * All modern browsers are supported.
 * IE8+. To enable IE8 styles add the `lt-ie9` class to the `html` element, as modernizr does.
-* jQuery, jQuery2, Zepto support.
+* jQuery, jQuery2, Zepto support. jQuery 3.5.0 or newer is recommended, older releases contain known XSS vulnerabilities.
 * Browserify support.
 
 ## Start

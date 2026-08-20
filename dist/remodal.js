@@ -418,6 +418,7 @@
   function parseOptions(str) {
     var obj = {};
     var arr;
+    var key;
     var len;
     var val;
     var i;
@@ -429,7 +430,13 @@
     arr = str.split(',');
     for (i = 0, len = arr.length; i < len; i++) {
       arr[i] = arr[i].split(':');
+      key = arr[i][0];
       val = arr[i][1];
+
+      // Do not allow to pollute the prototype chain
+      if (key === '__proto__' || key === 'constructor' || key === 'prototype') {
+        continue;
+      }
 
       // Convert a string value if it is like a boolean
       if (typeof val === 'string' || val instanceof String) {
@@ -441,10 +448,20 @@
         val = !isNaN(val) ? +val : val;
       }
 
-      obj[arr[i][0]] = val;
+      obj[key] = val;
     }
 
     return obj;
+  }
+
+  /**
+   * Escapes a value to be safely used inside an attribute selector
+   * @private
+   * @param {String} value
+   * @returns {String}
+   */
+  function escapeSelectorValue(value) {
+    return String(value).replace(/(["\\])/g, '\\$1');
   }
 
   /**
@@ -484,7 +501,7 @@
       // Catch syntax error if your hash is bad
       try {
         $elem = $(
-          '[data-' + PLUGIN_NAME + '-id="' + id + '"]'
+          '[data-' + PLUGIN_NAME + '-id="' + escapeSelectorValue(id) + '"]'
         );
       } catch (err) {}
 
@@ -751,9 +768,12 @@
 
       var elem = e.currentTarget;
       var id = elem.getAttribute('data-' + PLUGIN_NAME + '-target');
-      var $target = $('[data-' + PLUGIN_NAME + '-id="' + id + '"]');
+      var $target = $('[data-' + PLUGIN_NAME + '-id="' + escapeSelectorValue(id) + '"]');
+      var instance = $[PLUGIN_NAME].lookup[$target.data(PLUGIN_NAME)];
 
-      $[PLUGIN_NAME].lookup[$target.data(PLUGIN_NAME)].open();
+      if (instance) {
+        instance.open();
+      }
     });
 
     // Auto initialization of modal windows
